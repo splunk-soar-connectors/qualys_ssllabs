@@ -116,6 +116,7 @@ class SslLabsConnector(BaseConnector):
                 headers=headers,  # The headers to send in the HTTP call
                 verify=self._verify,  # should cert verification be carried out?
                 params=params,
+                timeout=QUALYS_SSLLABS_DEFAULT_REQUEST_TIMEOUT,
             )  # uri parameters if any
         except Exception as e:
             return action_result.set_status(phantom.APP_ERROR, ERR_SERVER_CONNECTION, e), resp_json
