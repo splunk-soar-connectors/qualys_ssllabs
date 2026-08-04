@@ -19,6 +19,7 @@ ERR_SERVER_CONNECTION = "Connection failed"
 ERR_FROM_SERVER = "API failed, Status code: {status}, Detail: {detail}"
 ERR_EMPTY_FIELDS = "The fields dictionary was detected to be empty"
 ERR_API_UNSUPPORTED_METHOD = "Unsupported method"
+ERR_UNEXPECTED_RESPONSE_FORMAT = "Response from server is not in the expected format (expected a JSON object)"
 
 USING_BASE_URL = "Using url: {base_url}{api_uri}{endpoint}"
 ERR_JSON_PARSE = "Unable to parse reply as a Json, raw string reply: '{raw_text}'"

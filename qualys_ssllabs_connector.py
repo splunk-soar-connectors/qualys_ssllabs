@@ -135,6 +135,9 @@ class SslLabsConnector(BaseConnector):
 
         # Handle/process any errors that we get back from the device
         if r.status_code == 200:
+            if not isinstance(resp_json, dict):
+                return action_result.set_status(phantom.APP_ERROR, ERR_UNEXPECTED_RESPONSE_FORMAT), None
+
             # Success
             return phantom.APP_SUCCESS, resp_json
 
