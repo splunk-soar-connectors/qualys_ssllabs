@@ -84,7 +84,9 @@ class SslLabsConnector(BaseConnector):
 
         return error_details
 
-    def _make_rest_call(self, endpoint, action_result, headers=None, params=None, data=None, method="get"):
+    def _make_rest_call(
+        self, endpoint, action_result, headers=None, params=None, data=None, method="get"
+    ):
         """Function that makes the REST call to the device
 
         This is a generic function that can be called from various action handlers.
@@ -149,7 +151,12 @@ class SslLabsConnector(BaseConnector):
 
         details = json.dumps(resp_json).replace("{", "").replace("}", "")
 
-        return (action_result.set_status(phantom.APP_ERROR, ERR_FROM_SERVER.format(status=r.status_code, detail=details)), resp_json)
+        return (
+            action_result.set_status(
+                phantom.APP_ERROR, ERR_FROM_SERVER.format(status=r.status_code, detail=details)
+            ),
+            resp_json,
+        )
 
     def _test_connectivity(self, param):
         """Function that handles the test connectivity action, it is much simpler than other action handlers."""
@@ -160,7 +167,9 @@ class SslLabsConnector(BaseConnector):
         # set the endpoint
         endpoint = "/info"
         # Progress
-        self.save_progress(USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint)
+        self.save_progress(
+            USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
+        )
 
         # Action result to represent the call
         action_result = ActionResult()
@@ -247,7 +256,9 @@ class SslLabsConnector(BaseConnector):
         # Endpoint
         endpoint = "/analyze"
         # Progress
-        self.save_progress(USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint)
+        self.save_progress(
+            USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
+        )
 
         # Connectivity
         self.save_progress(phantom.APP_PROG_CONNECTING_TO_ELLIPSES, self._host)
@@ -293,7 +304,9 @@ class SslLabsConnector(BaseConnector):
                         request_params["maxAge"] = str(param.get("max_age"))
                 except Exception as ex:
                     self.debug_print(f"Exception: {ex}")
-                    self.debug_print(f"Exception on maxAge value, setting to default SSLLABS_MAX_AGE : {QUALYS_SSLLABS_MAX_AGE}")
+                    self.debug_print(
+                        f"Exception on maxAge value, setting to default SSLLABS_MAX_AGE : {QUALYS_SSLLABS_MAX_AGE}"
+                    )
                     request_params["maxAge"] = str(QUALYS_SSLLABS_MAX_AGE)
             request_params["all"] = param.get("return_all_data", "off")
 
