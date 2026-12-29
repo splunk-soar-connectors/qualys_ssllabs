@@ -344,8 +344,7 @@ class SslLabsConnector(BaseConnector):
                 return phantom.APP_ERROR
 
         elif response.get("status") != "READY":  # report is not ready, go to polling mode
-            if "startNew" in request_params.keys():
-                del request_params["startNew"]
+            request_params.pop("startNew", None)
             ret_val, response = self._poll_status(endpoint, action_result, params=request_params)
 
             if (
