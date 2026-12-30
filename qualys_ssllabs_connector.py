@@ -25,7 +25,7 @@ from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
 # THIS Connector imports
-from qualys_ssllabs_consts import *
+import qualys_ssllabs_consts as consts
 
 
 class SslLabsConnector(BaseConnector):
@@ -46,7 +46,7 @@ class SslLabsConnector(BaseConnector):
         config = self.get_config()
         self._verify = config[phantom.APP_JSON_VERIFY]
         # Get the Base URL from the asset config and so some cleanup
-        self._base_url = config.get("base_url", QUALYS_SSLLABS_BASE_URL)
+        self._base_url = config.get("base_url", consts.QUALYS_SSLLABS_BASE_URL)
         if self._base_url.endswith("/"):
             self._base_url = self._base_url[:-1]
 
@@ -58,7 +58,7 @@ class SslLabsConnector(BaseConnector):
 
         # The common part after the base url, but before the specific endpoint
         # Intiliazed here and used on every REST endpoint calls
-        self._api_uri = QUALYS_SSLLABS_BASE_API
+        self._api_uri = consts.QUALYS_SSLLABS_BASE_API
         if self._api_uri.endswith("/"):
             self._api_uri = self._api_uri[:-1]
         return phantom.APP_SUCCESS
@@ -107,7 +107,9 @@ class SslLabsConnector(BaseConnector):
 
         # handle the error in case the caller specified a non-existant method
         if not request_func:
-            action_result.set_status(phantom.APP_ERROR, ERR_API_UNSUPPORTED_METHOD, method=method)
+            action_result.set_status(
+                phantom.APP_ERROR, consts.ERR_API_UNSUPPORTED_METHOD, method=method
+            )
         # Make the call
         try:
             r = request_func(
@@ -120,7 +122,9 @@ class SslLabsConnector(BaseConnector):
                 params=params,
             )  # uri parameters if any
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, ERR_SERVER_CONNECTION, e), resp_json
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.ERR_SERVER_CONNECTION, e
+            ), resp_json
 
         # Try a json parse, since most REST API's give back the data in json,
         # if the device does not return JSONs, then need to implement parsing them some other manner
@@ -128,7 +132,7 @@ class SslLabsConnector(BaseConnector):
             resp_json = r.json()
         except Exception as e:
             # r.text is guaranteed to be NON None, it will be empty, but not None
-            msg_string = ERR_JSON_PARSE.format(raw_text=e)
+            msg_string = consts.ERR_JSON_PARSE.format(raw_text=e)
             return action_result.set_status(phantom.APP_ERROR, msg_string), resp_json
 
         # Handle any special HTTP error codes here, many devices return an HTTP error code like 204.
@@ -153,7 +157,8 @@ class SslLabsConnector(BaseConnector):
 
         return (
             action_result.set_status(
-                phantom.APP_ERROR, ERR_FROM_SERVER.format(status=r.status_code, detail=details)
+                phantom.APP_ERROR,
+                consts.ERR_FROM_SERVER.format(status=r.status_code, detail=details),
             ),
             resp_json,
         )
@@ -168,14 +173,14 @@ class SslLabsConnector(BaseConnector):
         endpoint = "/info"
         # Progress
         self.save_progress(
-            USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
+            consts.USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
         )
 
         # Action result to represent the call
         action_result = ActionResult()
 
         # Progress message, since it is test connectivity, it pays to be verbose
-        self.save_progress(QUALYS_SSLLABS_MSG_GET_INFO)
+        self.save_progress(consts.QUALYS_SSLLABS_MSG_GET_INFO)
 
         # Make the rest endpoint call
         ret_val, response = self._make_rest_call(endpoint, action_result, params="")
@@ -189,7 +194,7 @@ class SslLabsConnector(BaseConnector):
             self.set_status(phantom.APP_ERROR, action_result.get_message())
 
             # Append the message to display
-            self.append_to_message(ERR_CONNECTIVITY_TEST)
+            self.append_to_message(consts.ERR_CONNECTIVITY_TEST)
 
             # return error
             return phantom.APP_ERROR
@@ -205,12 +210,12 @@ class SslLabsConnector(BaseConnector):
             pass
 
         # Set the status of the connector result
-        return self.set_status_save_progress(phantom.APP_SUCCESS, SUCC_CONNECTIVITY_TEST)
+        return self.set_status_save_progress(phantom.APP_SUCCESS, consts.SUCC_CONNECTIVITY_TEST)
 
     def _poll_status(self, endpoint, action_result, params={}):
         polling_attempt = 0
-        timeout = POLL_TIMEOUT_MINS
-        max_polling_attempts = (int(timeout) * 60) / SLEEP_SECS
+        timeout = consts.POLL_TIMEOUT_MINS
+        max_polling_attempts = (int(timeout) * 60) / consts.SLEEP_SECS
 
         ret_val, response = phantom.APP_ERROR, None
 
@@ -228,7 +233,7 @@ class SslLabsConnector(BaseConnector):
 
             if response.get("status") != "READY":  # report is not ready, go to polling mode
                 self.save_progress("Status: {}".format(response.get("status")))
-                time.sleep(SLEEP_SECS)
+                time.sleep(consts.SLEEP_SECS)
             else:
                 return ret_val, response
 
@@ -240,7 +245,7 @@ class SslLabsConnector(BaseConnector):
         return (
             action_result.set_status(
                 phantom.APP_ERROR,
-                f"{MSG_MAX_POLLS_REACHED} Assessment did not complete (last status: {last_status}).",
+                f"{consts.MSG_MAX_POLLS_REACHED} Assessment did not complete (last status: {last_status}).",
             ),
             response,
         )
@@ -257,7 +262,7 @@ class SslLabsConnector(BaseConnector):
         endpoint = "/analyze"
         # Progress
         self.save_progress(
-            USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
+            consts.USING_BASE_URL, base_url=self._base_url, api_uri=self._api_uri, endpoint=endpoint
         )
 
         # Connectivity
@@ -299,15 +304,15 @@ class SslLabsConnector(BaseConnector):
                 # fix maxAge, if its set to 0 it sends Qualys into an infinite loop
                 try:
                     if int(param.get("max_age")) <= 0:
-                        request_params["maxAge"] = str(QUALYS_SSLLABS_MAX_AGE)
+                        request_params["maxAge"] = str(consts.QUALYS_SSLLABS_MAX_AGE)
                     else:
                         request_params["maxAge"] = str(param.get("max_age"))
                 except Exception as ex:
                     self.debug_print(f"Exception: {ex}")
                     self.debug_print(
-                        f"Exception on maxAge value, setting to default SSLLABS_MAX_AGE : {QUALYS_SSLLABS_MAX_AGE}"
+                        f"Exception on maxAge value, setting to default SSLLABS_MAX_AGE : {consts.QUALYS_SSLLABS_MAX_AGE}"
                     )
-                    request_params["maxAge"] = str(QUALYS_SSLLABS_MAX_AGE)
+                    request_params["maxAge"] = str(consts.QUALYS_SSLLABS_MAX_AGE)
             request_params["all"] = param.get("return_all_data", "off")
 
         if param.get("return_all_data", "off") == "off":
