@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 2.1.0 <br>
 Product Vendor: Qualys <br>
 Product Name: SSL Labs <br>
-Minimum Product Version: 5.1.0
+Minimum Product Version: 7.0.0
 
 This app supports executing investigative actions to analyze a host
 
