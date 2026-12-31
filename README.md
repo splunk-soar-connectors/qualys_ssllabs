@@ -1,7 +1,7 @@
 # SSL Labs
 
 Publisher: Splunk <br>
-Connector Version: 2.1.0 <br>
+Connector Version: 2.1.1 <br>
 Product Vendor: Qualys <br>
 Product Name: SSL Labs <br>
 Minimum Product Version: 7.0.0
