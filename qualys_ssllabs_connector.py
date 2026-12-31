@@ -334,7 +334,7 @@ class SslLabsConnector(BaseConnector):
             or response is None
             or response is False
             or response.get("status") is None
-            or ("errors" in response.keys())
+            or ("errors" in response)
             or response.get("status") == "ERROR"
         ):
             self.debug_print(f"FAILURE: Found in the app response.\nResponse: {response}")
@@ -357,7 +357,7 @@ class SslLabsConnector(BaseConnector):
                 or response is None
                 or response is False
                 or response.get("status") is None
-                or ("errors" in response.keys())
+                or ("errors" in response)
                 or response.get("status") == "ERROR"
             ):
                 self.save_progress("Reached max polling attempts.")
