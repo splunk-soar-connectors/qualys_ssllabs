@@ -1,4 +1,4 @@
-# File: qualys_ssllabs_consts.py
+# This source file is qualys_ssllabs_consts.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #

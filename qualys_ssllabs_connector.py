@@ -1,4 +1,4 @@
-# File: qualys_ssllabs_connector.py
+# This source file is qualys_ssllabs_connector.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #
@@ -196,7 +196,6 @@ class SslLabsConnector(BaseConnector):
             # Append the message to display
             self.append_to_message(consts.ERR_CONNECTIVITY_TEST)
 
-            # return error
             return phantom.APP_ERROR
 
         try:
